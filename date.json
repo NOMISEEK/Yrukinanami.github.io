@@ -1,1 +1,11 @@
+{
+  "config": {
+    "plants": {
+      "plant1": { "name": "厂一", "prefix": "WI-J-A", "separator": "-", "digits": 3, "start": 1 },
+      "plant3": { "name": "厂三", "prefix": "WI-J-C", "separator": "-", "digits": 3, "start": 1 },
+      "plant4": { "name": "厂四", "prefix": "WI-J-Y", "separator": "-", "digits": 3, "start": 1 }
+    }
+  },
+  "records": { "plant1": [], "plant3": [], "plant4": [] }
+}
 
