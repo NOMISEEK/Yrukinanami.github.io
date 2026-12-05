@@ -445,7 +445,18 @@ async function fetchJSON(method,url,headers,body){
   if(body !== undefined) opt.body = JSON.stringify(body);
   const res = await fetch(url, opt);
   if(!res.ok){
-    const err = new Error("云端请求失败 HTTP " + res.status + (res.status===401?"（Token 无效或已过期）":res.status===404?"（文件或仓库不存在）":""));
+    let hint = "";
+    if(res.status===401) hint = "（Token 无效或已过期）";
+    else if(res.status===403) hint = "（Token 权限不足，需 Contents 读写；或触发频率限制）";
+    else if(res.status===404) hint = "（仓库/文件/分支不存在，请核对用户名、仓库名、分支名）";
+    else if(res.status===409) hint = "（写入冲突：仓库可能是空的，或文件刚被其他人修改，请重试）";
+    else if(res.status===422) hint = "（文件已存在但缺少版本信息，请刷新页面后重试；或分支名不对）";
+    let detail = "";
+    try{
+      const j = await res.json();
+      if(j && j.message) detail = "。GitHub 原始提示：" + j.message;
+    }catch(e){}
+    const err = new Error("云端请求失败 HTTP " + res.status + hint + detail);
     err.status = res.status;
     throw err;
   }
@@ -486,6 +497,8 @@ async function refreshRemote(){
       lsSet(state);
       return true;
     }
+    // 文件存在但内容还不完整（例如手动建的 {}）：先记住 sha，保存时才能正常更新
+    if(r && r.__ghSha){ state.__ghSha = r.__ghSha; }
     return false;
   }catch(e){
     if(e && e.status === 404) return false; // 数据文件尚不存在，首次保存时自动创建
